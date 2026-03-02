@@ -1,0 +1,430 @@
+<script lang="ts">
+	/**
+	 * Stream Overlay - "Cumulus" v7
+	 *
+	 * Layout:
+	 *   Top-left: tilted title cloud-pill
+	 *   Top-center: event alerts (follow/sub/raid/cheer) — all drop from top
+	 *   Full-screen: particle effects layer triggered by events
+	 *   Right side (top): events ticker (scattered cards)
+	 *   Right side (below): chat bubbles
+	 *   Bottom-left: VTuber avatar via Fuse (WebRTC + WebGL alpha compositing)
+	 *   Background: subtle angled rain
+	 *
+	 * Theme: /overlay?theme=light (default) or /overlay?theme=dark
+	 */
+	import {
+		RainEffect,
+		TitleBar,
+		StreamChat,
+		EventsTicker,
+		EventAlert,
+		ScreenEffects,
+		FuseAvatar
+	} from '$lib/components/overlay';
+	type OverlayAlertType = 'follow' | 'sub' | 'raid' | 'cheer';
+	type OverlayTickerEvent =
+		| { id: string; type: 'follow'; displayName: string }
+		| { id: string; type: 'subscription'; displayName: string; months?: number; isGift?: boolean }
+		| { id: string; type: 'raid'; displayName: string; viewers: number }
+		| { id: string; type: 'chat.message'; displayName: string };
+
+	interface IncomingChatEvent {
+		type: 'chat.message';
+		data: {
+			id: string;
+			displayName: string;
+			color?: string;
+			message: string;
+			badges: Array<{ id: string; version: string }>;
+		};
+	}
+
+	interface IncomingFollowEvent {
+		type: 'follow';
+		data: {
+			userId: string;
+			userDisplayName: string;
+		};
+	}
+
+	interface IncomingSubEvent {
+		type: 'subscription';
+		data: {
+			userId: string;
+			userDisplayName: string;
+			cumulativeMonths?: number;
+			durationMonths?: number;
+			isGift: boolean;
+		};
+	}
+
+	interface IncomingRaidEvent {
+		type: 'raid';
+		data: {
+			raiderUserId: string;
+			raiderDisplayName: string;
+			viewers: number;
+		};
+	}
+
+	interface IncomingCheerEvent {
+		type: 'cheer';
+		data: {
+			userId: string;
+			userDisplayName: string;
+			bits: number;
+		};
+	}
+
+	let {
+		data
+	}: {
+		data: { theme: 'dark' | 'light'; titleData?: { title: string; category: string } };
+	} = $props();
+	const theme = $derived(data.theme);
+
+	let titleText = $state('cozy rain day stream');
+	let categoryText = $state('Just Chatting');
+	let didHydrateTitle = $state(false);
+	let mockMode = $state(false);
+
+	let screenEffects: ReturnType<typeof ScreenEffects> | undefined = $state();
+	let latestAlert: {
+		id: string;
+		type: OverlayAlertType;
+		username: string;
+		detail?: string;
+	} | null = $state(null);
+	let latestTickerEvent: OverlayTickerEvent | null = $state(null);
+	let latestChatMessage: {
+		id: string;
+		displayName: string;
+		color?: string;
+		message: string;
+		badges: Array<{ id: string; version?: string }>;
+	} | null = $state(null);
+	let tickerHasFollow = $state(false);
+	let tickerHasSub = $state(false);
+	let tickerHasRaid = $state(false);
+	let tickerHasChat = $state(false);
+	let avatarVisible = $state(true);
+	const hasEventsSection = $derived(
+		mockMode || tickerHasFollow || tickerHasSub || tickerHasRaid || tickerHasChat
+	);
+
+	function handleEffect(type: 'follow' | 'sub' | 'raid' | 'cheer') {
+		screenEffects?.trigger(type);
+	}
+
+	function handleMockToggle() {
+		mockMode = !mockMode;
+	}
+
+	function hideAvatar() {
+		avatarVisible = false;
+	}
+
+	function showAvatar() {
+		avatarVisible = true;
+	}
+
+	function handleAvatarPlaceholderKeydown(event: KeyboardEvent) {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			showAvatar();
+		}
+	}
+
+	$effect(() => {
+		if (didHydrateTitle || !data.titleData) return;
+		titleText = data.titleData.title;
+		categoryText = data.titleData.category;
+		didHydrateTitle = true;
+	});
+
+	function parseEvent<T>(event: MessageEvent<string>): T | null {
+		try {
+			return JSON.parse(event.data) as T;
+		} catch {
+			return null;
+		}
+	}
+
+	$effect(() => {
+		const source = new EventSource('/api/events');
+
+		const onFollow = (event: MessageEvent<string>) => {
+			if (mockMode) return;
+			const payload = parseEvent<IncomingFollowEvent>(event);
+			if (!payload) return;
+
+			const id = `follow-${payload.data.userId}-${Date.now()}`;
+			tickerHasFollow = true;
+			latestAlert = { id, type: 'follow', username: payload.data.userDisplayName };
+			latestTickerEvent = { id, type: 'follow', displayName: payload.data.userDisplayName };
+		};
+
+		const onSub = (event: MessageEvent<string>) => {
+			if (mockMode) return;
+			const payload = parseEvent<IncomingSubEvent>(event);
+			if (!payload) return;
+
+			const months = payload.data.cumulativeMonths ?? payload.data.durationMonths;
+			const detail = payload.data.isGift
+				? 'gifted sub'
+				: months && months > 1
+					? `${months} month resub`
+					: 'new sub!';
+
+			const id = `sub-${payload.data.userId}-${Date.now()}`;
+			tickerHasSub = true;
+			latestAlert = { id, type: 'sub', username: payload.data.userDisplayName, detail };
+			latestTickerEvent = {
+				id,
+				type: 'subscription',
+				displayName: payload.data.userDisplayName,
+				months,
+				isGift: payload.data.isGift
+			};
+		};
+
+		const onRaid = (event: MessageEvent<string>) => {
+			if (mockMode) return;
+			const payload = parseEvent<IncomingRaidEvent>(event);
+			if (!payload) return;
+
+			const id = `raid-${payload.data.raiderUserId}-${Date.now()}`;
+			tickerHasRaid = true;
+			latestAlert = {
+				id,
+				type: 'raid',
+				username: payload.data.raiderDisplayName,
+				detail: `${payload.data.viewers} viewers`
+			};
+			latestTickerEvent = {
+				id,
+				type: 'raid',
+				displayName: payload.data.raiderDisplayName,
+				viewers: payload.data.viewers
+			};
+		};
+
+		const onCheer = (event: MessageEvent<string>) => {
+			if (mockMode) return;
+			const payload = parseEvent<IncomingCheerEvent>(event);
+			if (!payload) return;
+
+			const id = `cheer-${payload.data.userId}-${Date.now()}`;
+			latestAlert = {
+				id,
+				type: 'cheer',
+				username: payload.data.userDisplayName,
+				detail: `${payload.data.bits} bits`
+			};
+		};
+
+		const onChat = (event: MessageEvent<string>) => {
+			if (mockMode) return;
+			const payload = parseEvent<IncomingChatEvent>(event);
+			if (!payload) return;
+
+			latestChatMessage = {
+				id: payload.data.id,
+				displayName: payload.data.displayName,
+				color: payload.data.color,
+				message: payload.data.message,
+				badges: payload.data.badges
+			};
+			tickerHasChat = true;
+
+			latestTickerEvent = {
+				id: `chat-${payload.data.id}`,
+				type: 'chat.message',
+				displayName: payload.data.displayName
+			};
+		};
+
+		source.addEventListener('follow', onFollow as EventListener);
+		source.addEventListener('subscription', onSub as EventListener);
+		source.addEventListener('raid', onRaid as EventListener);
+		source.addEventListener('cheer', onCheer as EventListener);
+		source.addEventListener('chat.message', onChat as EventListener);
+
+		return () => {
+			source.close();
+		};
+	});
+
+	async function handleTitleUpdate(updated: { title: string; category: string }) {
+		titleText = updated.title;
+		categoryText = updated.category;
+
+		await fetch('/api/overlay/title', {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(updated)
+		});
+	}
+</script>
+
+<svelte:head>
+	<title>hanabi overlay</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap"
+		rel="stylesheet"
+	/>
+	<style>
+		html,
+		body {
+			background: transparent !important;
+			overflow: hidden !important;
+			margin: 0 !important;
+			padding: 0 !important;
+		}
+	</style>
+</svelte:head>
+
+<div class="overlay" class:dark={theme === 'dark'}>
+	<RainEffect count={25} />
+
+	<!-- ═══ Full-screen effects (behind alerts, above rain) ═══ -->
+	<ScreenEffects bind:this={screenEffects} />
+
+	<!-- ═══ VTuber Avatar (bottom-left, anchored to floor) ═══ -->
+	{#if avatarVisible}
+		<button
+			class="pos-avatar avatar-hitbox"
+			type="button"
+			onclick={hideAvatar}
+			title="Click to hide avatar layer"
+			aria-label="Hide avatar layer"
+		>
+			<FuseAvatar url="http://localhost:9090" scale={0.65} showStatus={true} />
+		</button>
+	{:else}
+		<div
+			class="pos-avatar avatar-placeholder"
+			role="button"
+			tabindex="0"
+			title="Click empty space to show avatar layer"
+			onclick={showAvatar}
+			onkeydown={handleAvatarPlaceholderKeydown}
+		></div>
+	{/if}
+
+	<!-- ═══ Title (top-left) ═══ -->
+	<div class="pos-title">
+		<TitleBar
+			title={titleText}
+			category={categoryText}
+			onupdate={handleTitleUpdate}
+			onmocktoggle={handleMockToggle}
+		/>
+	</div>
+
+	<!-- ═══ Event Alerts (top-center, drops from top) ═══ -->
+	<div class="pos-alerts">
+		<EventAlert oneffect={handleEffect} {mockMode} liveAlert={latestAlert} />
+	</div>
+
+	<!-- ═══ Right column: events + chat ═══ -->
+	<div class="right-col">
+		{#if hasEventsSection}
+			<div class="events-area">
+				<EventsTicker {mockMode} liveEvent={latestTickerEvent} />
+			</div>
+		{/if}
+		<div class="chat-area">
+			<StreamChat {mockMode} liveMessage={latestChatMessage} />
+		</div>
+	</div>
+</div>
+
+<style>
+	.overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 1920px;
+		height: 1080px;
+		overflow: hidden;
+		font-family: var(--font-sans, 'Quicksand', system-ui, sans-serif);
+	}
+
+	/* ── VTuber Avatar — bottom-left, pinned to the floor ── */
+	.pos-avatar {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		z-index: 30;
+		max-height: 85%;
+		display: flex;
+		align-items: flex-end;
+		cursor: pointer;
+	}
+
+	.avatar-hitbox {
+		appearance: none;
+		background: transparent;
+		border: 0;
+		padding: 0;
+	}
+
+	.avatar-placeholder {
+		width: 520px;
+		height: 390px;
+		background: transparent;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	/* ── Title ── */
+	.pos-title {
+		position: absolute;
+		top: 22px;
+		left: 28px;
+		z-index: 50;
+	}
+
+	/* ── Event Alerts — top center, positioned near top edge ── */
+	.pos-alerts {
+		position: absolute;
+		top: 18px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 300;
+		width: 420px;
+		display: flex;
+		justify-content: center;
+	}
+
+	/* ── Right column ── */
+	.right-col {
+		position: absolute;
+		top: 20px;
+		right: 24px;
+		bottom: 24px;
+		width: 350px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		z-index: 40;
+	}
+
+	.events-area {
+		flex-shrink: 0;
+		padding: 4px 6px 4px 8px;
+	}
+
+	.chat-area {
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+	}
+</style>
