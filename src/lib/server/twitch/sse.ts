@@ -86,6 +86,26 @@ export function broadcastValidated(event: TwitchEvent): number {
 }
 
 /**
+ * Broadcast a custom (non-Twitch) SSE event to all clients.
+ * Used for hotkey actions and other app-level events.
+ */
+export function broadcastAction(eventName: string, data: unknown): number {
+	const msg = encoder.encode(`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`);
+	let sent = 0;
+
+	for (const client of clients) {
+		try {
+			client.controller.enqueue(msg);
+			sent++;
+		} catch {
+			clients.delete(client);
+		}
+	}
+
+	return sent;
+}
+
+/**
  * Send a comment (keep-alive) to all clients.
  * SSE comments start with ':' and are ignored by EventSource.
  */

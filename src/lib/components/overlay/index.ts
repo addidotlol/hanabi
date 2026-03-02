@@ -5,3 +5,6 @@ export { default as EventsTicker } from './EventsTicker.svelte';
 export { default as EventAlert } from './EventAlert.svelte';
 export { default as ScreenEffects } from './ScreenEffects.svelte';
 export { default as FuseAvatar } from './FuseAvatar.svelte';
+export { default as StartingSoon } from './StartingSoon.svelte';
+export { default as BeRightBack } from './BeRightBack.svelte';
+export { default as BlurBackground } from './BlurBackground.svelte';

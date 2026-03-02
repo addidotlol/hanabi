@@ -17,6 +17,29 @@ let chatClient: ChatClient | null = null;
 let eventSubListener: EventSubWsListener | null = null;
 let keepAliveInterval: ReturnType<typeof setInterval> | null = null;
 
+async function cleanupExistingEventSubSubscriptions(
+	client: ApiClient,
+	userId: string
+): Promise<void> {
+	const subscriptions = await client.eventSub.getSubscriptionsPaginated().getAll();
+	const staleSubscriptions = subscriptions.filter((subscription) => {
+		if (subscription.transportMethod !== 'websocket') {
+			return false;
+		}
+
+		return Object.values(subscription.condition).some((value) => value === userId);
+	});
+
+	if (staleSubscriptions.length === 0) {
+		return;
+	}
+
+	await Promise.allSettled(staleSubscriptions.map((subscription) => subscription.unsubscribe()));
+	console.log(
+		`[hanabi/eventsub] Removed ${staleSubscriptions.length} stale EventSub subscriptions for user ${userId}`
+	);
+}
+
 export function getApiClient(): ApiClient | null {
 	return apiClient;
 }
@@ -429,8 +452,14 @@ export function startClients(
 ): ResultAsync<void, Error> {
 	return ResultAsync.fromPromise(
 		(async () => {
+			if (chatClient || eventSubListener?.isActive) {
+				console.log('[hanabi] Twitch clients already running; skipping duplicate startup');
+				return;
+			}
+
 			// API client
 			apiClient = new ApiClient({ authProvider });
+			await cleanupExistingEventSubSubscriptions(apiClient, userId);
 
 			// Chat client (IRC)
 			chatClient = new ChatClient({

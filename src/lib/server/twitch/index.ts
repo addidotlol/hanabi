@@ -5,7 +5,14 @@ import { startClients, stopClients } from './client.js';
 import { getClientCount } from './sse.js';
 
 // Re-export everything consumers need
-export { addClient, removeClient, broadcast, broadcastValidated, getClientCount } from './sse.js';
+export {
+	addClient,
+	removeClient,
+	broadcast,
+	broadcastValidated,
+	broadcastAction,
+	getClientCount
+} from './sse.js';
 export {
 	exchangeCodeForTokens,
 	saveTokens,

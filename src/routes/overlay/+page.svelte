@@ -20,8 +20,13 @@
 		EventsTicker,
 		EventAlert,
 		ScreenEffects,
-		FuseAvatar
+		FuseAvatar,
+		StartingSoon,
+		BeRightBack,
+		BlurBackground
 	} from '$lib/components/overlay';
+	import type { HotkeyAction } from '$lib/hotkeys.js';
+
 	type OverlayAlertType = 'follow' | 'sub' | 'raid' | 'cheer';
 	type OverlayTickerEvent =
 		| { id: string; type: 'follow'; displayName: string }
@@ -82,7 +87,10 @@
 	let {
 		data
 	}: {
-		data: { theme: 'dark' | 'light'; titleData?: { title: string; category: string } };
+		data: {
+			theme: 'dark' | 'light';
+			titleData?: { title: string; category: string };
+		};
 	} = $props();
 	const theme = $derived(data.theme);
 
@@ -113,8 +121,18 @@
 	let tickerHasRaid = $state(false);
 	let tickerHasChat = $state(false);
 	let avatarVisible = $state(true);
+
+	// ── Hotkey-controlled visibility toggles ──
+	let chatVisible = $state(true);
+	let eventsVisible = $state(true);
+	let rainVisible = $state(true);
+	let titleVisible = $state(true);
+	let startingSoonVisible = $state(false);
+	let brbVisible = $state(false);
+	let blurVisible = $state(false);
+
 	const hasEventsSection = $derived(
-		mockMode || tickerHasFollow || tickerHasSub || tickerHasRaid || tickerHasChat
+		eventsVisible && (mockMode || tickerHasFollow || tickerHasSub || tickerHasRaid || tickerHasChat)
 	);
 
 	function handleEffect(type: 'follow' | 'sub' | 'raid' | 'cheer') {
@@ -152,6 +170,57 @@
 			return JSON.parse(event.data) as T;
 		} catch {
 			return null;
+		}
+	}
+
+	// ── Hotkey action handler (triggered via SSE from server) ──
+	function executeAction(action: HotkeyAction) {
+		switch (action) {
+			case 'overlay.toggle-chat':
+				chatVisible = !chatVisible;
+				break;
+			case 'overlay.toggle-events':
+				eventsVisible = !eventsVisible;
+				break;
+			case 'overlay.toggle-avatar':
+				avatarVisible = !avatarVisible;
+				break;
+			case 'overlay.toggle-rain':
+				rainVisible = !rainVisible;
+				break;
+			case 'overlay.toggle-title':
+				titleVisible = !titleVisible;
+				break;
+			case 'overlay.trigger-follow-effect':
+				screenEffects?.trigger('follow');
+				break;
+			case 'overlay.trigger-sub-effect':
+				screenEffects?.trigger('sub');
+				break;
+			case 'overlay.trigger-raid-effect':
+				screenEffects?.trigger('raid');
+				break;
+			case 'overlay.trigger-cheer-effect':
+				screenEffects?.trigger('cheer');
+				break;
+			case 'overlay.toggle-mock-mode':
+				mockMode = !mockMode;
+				break;
+			case 'overlay.toggle-starting-soon':
+				startingSoonVisible = !startingSoonVisible;
+				// Hide avatar (model stream) when starting soon is active
+				if (startingSoonVisible) avatarVisible = false;
+				else avatarVisible = true;
+				break;
+			case 'overlay.toggle-brb':
+				brbVisible = !brbVisible;
+				// Hide avatar when BRB is active
+				if (brbVisible) avatarVisible = false;
+				else avatarVisible = true;
+				break;
+			case 'overlay.toggle-blur':
+				blurVisible = !blurVisible;
+				break;
 		}
 	}
 
@@ -251,11 +320,19 @@
 			};
 		};
 
+		// Hotkey actions arrive via SSE from the server-side global listener
+		const onHotkeyAction = (event: MessageEvent<string>) => {
+			const payload = parseEvent<{ action: HotkeyAction }>(event);
+			if (!payload?.action) return;
+			executeAction(payload.action);
+		};
+
 		source.addEventListener('follow', onFollow as EventListener);
 		source.addEventListener('subscription', onSub as EventListener);
 		source.addEventListener('raid', onRaid as EventListener);
 		source.addEventListener('cheer', onCheer as EventListener);
 		source.addEventListener('chat.message', onChat as EventListener);
+		source.addEventListener('hotkey.action', onHotkeyAction as EventListener);
 
 		return () => {
 			source.close();
@@ -294,7 +371,14 @@
 </svelte:head>
 
 <div class="overlay" class:dark={theme === 'dark'}>
-	<RainEffect count={25} />
+	<!-- ═══ Full-screen state overlays ═══ -->
+	<StartingSoon visible={startingSoonVisible} />
+	<BeRightBack visible={brbVisible} />
+	<BlurBackground visible={blurVisible} />
+
+	{#if rainVisible}
+		<RainEffect count={25} />
+	{/if}
 
 	<!-- ═══ Decorative corner elements (avatar-themed) ═══ -->
 	<div class="corner-decor bottom-right" aria-hidden="true">
@@ -351,14 +435,16 @@
 	{/if}
 
 	<!-- ═══ Title (top-left) ═══ -->
-	<div class="pos-title">
-		<TitleBar
-			title={titleText}
-			category={categoryText}
-			onupdate={handleTitleUpdate}
-			onmocktoggle={handleMockToggle}
-		/>
-	</div>
+	{#if titleVisible}
+		<div class="pos-title">
+			<TitleBar
+				title={titleText}
+				category={categoryText}
+				onupdate={handleTitleUpdate}
+				onmocktoggle={handleMockToggle}
+			/>
+		</div>
+	{/if}
 
 	<!-- ═══ Event Alerts (top-center, drops from top) ═══ -->
 	<div class="pos-alerts">
@@ -372,9 +458,11 @@
 				<EventsTicker {mockMode} liveEvent={latestTickerEvent} />
 			</div>
 		{/if}
-		<div class="chat-area">
-			<StreamChat {mockMode} liveMessage={latestChatMessage} />
-		</div>
+		{#if chatVisible}
+			<div class="chat-area">
+				<StreamChat {mockMode} liveMessage={latestChatMessage} />
+			</div>
+		{/if}
 	</div>
 </div>
 

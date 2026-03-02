@@ -2,6 +2,11 @@
 
 simple twitch overlay using twurple & sveltekit
 
+> [!IMPORTANT]
+> The way Hanabi was built ended up with a weird global hotkey system.
+> Due to this, global hotkeys are currently only supported on Windows.
+> This will hopefully be fixed in later releases, as I want to turn this into a self contained Go app.
+
 currently, it handles:
 
 - live chat over SSE
@@ -10,6 +15,7 @@ currently, it handles:
 - betterttv & 7tv inline emotes in chat
 - editable stream title/category for the overlay scene
 - vtuber avatar streaming via [fuse](https://github.com/addidotlol/fuse)
+- global hotkeys (via powershell script)
 
 ## quick start
 
@@ -48,6 +54,10 @@ open `http://localhost:5173/`.
 click "Login to Twitch" and connect your twitch account.
 
 tokens are stored at `data/tokens.json`.
+
+6. enable global hotkeys (optional) [windows only]
+
+scroll down to the bottom of the page and follow the instructions to set up the hotkey script.
 
 ## important routes
 

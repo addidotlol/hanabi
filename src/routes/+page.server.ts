@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types.js';
+import type { HotkeyConfig } from '$lib/hotkeys.js';
 
 const defaultTitleData = {
 	title: 'cozy rain day stream',
@@ -7,6 +8,7 @@ const defaultTitleData = {
 
 export const load: PageServerLoad = async ({ fetch, locals }) => {
 	let titleData = defaultTitleData;
+	let hotkeys: HotkeyConfig = [];
 
 	try {
 		const response = await fetch('/api/overlay/title');
@@ -17,8 +19,18 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 		titleData = defaultTitleData;
 	}
 
+	try {
+		const response = await fetch('/api/hotkeys');
+		if (response.ok) {
+			hotkeys = (await response.json()) as HotkeyConfig;
+		}
+	} catch {
+		hotkeys = [];
+	}
+
 	return {
 		twitchConnected: locals.twitchConnected,
-		titleData
+		titleData,
+		hotkeys
 	};
 };
