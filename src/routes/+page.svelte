@@ -1,108 +1,163 @@
-<script>
-	import * as Card from '$lib/components/ui/card';
-	import * as ButtonGroup from '$lib/components/ui/button-group';
-	import { Button } from '$lib/components/ui/button';
+<script lang="ts">
+	import { resolve } from '$app/paths';
+
+	let {
+		data
+	}: {
+		data: {
+			twitchConnected: boolean;
+			titleData: { title: string; category: string };
+		};
+	} = $props();
+
+	let title = $state('');
+	let category = $state('');
+	let hydratedTitle = $state(false);
+	let saving = $state(false);
+	let saveMessage = $state('');
+	const overlayBasePath = resolve('/overlay');
+
+	$effect(() => {
+		if (hydratedTitle) return;
+		title = data.titleData.title;
+		category = data.titleData.category;
+		hydratedTitle = true;
+	});
+
+	async function saveTitle(event: SubmitEvent) {
+		event.preventDefault();
+		saving = true;
+		saveMessage = '';
+
+		try {
+			const response = await fetch('/api/overlay/title', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ title, category })
+			});
+
+			if (!response.ok) {
+				throw new Error(`request failed (${response.status})`);
+			}
+
+			const body = (await response.json()) as { title: string; category: string };
+			title = body.title;
+			category = body.category;
+			saveMessage = 'Saved.';
+		} catch {
+			saveMessage = 'Failed to save.';
+		} finally {
+			saving = false;
+		}
+	}
+
+	function openDarkOverlay() {
+		window.open(`${overlayBasePath}?theme=dark`, '_blank', 'noopener,noreferrer');
+	}
 </script>
 
-<main class="flex h-screen w-screen">
-	<Card.Root class="mx-auto my-auto max-w-md">
-		<Card.Header>
-			<h1 class="text-sm text-muted-foreground">create-addi-stack</h1>
-		</Card.Header>
-		<Card.Content
-			>You've successfully set up your <code>addi-stack</code> project. For extra documentation on
-			using the <code>addi-stack</code>, check the docs below!</Card.Content
-		>
-		<Card.Footer class="flex flex-col gap-2">
-			<ButtonGroup.Root class="w-full">
-				<Button class="w-1/2 bg-[#111] p-0 text-[#c5f74f] hover:bg-[#c5f74f] hover:text-[#111]">
-					<a
-						href="https://orm.drizzle.team/docs"
-						class="flex h-full w-full items-center justify-center"
-					>
-						<svg width="1em" height="1em" fill="none" viewBox="0 0 160 160" class="size-5"
-							><rect
-								width="9.631"
-								height="40.852"
-								fill="currentColor"
-								rx="4.816"
-								transform="matrix(.87303 .48767 -.49721 .86763 43.48 67.304)"
-							/><rect
-								width="9.631"
-								height="40.852"
-								fill="currentColor"
-								rx="4.816"
-								transform="matrix(.87303 .48767 -.49721 .86763 76.94 46.534)"
-							/><rect
-								width="9.631"
-								height="40.852"
-								fill="currentColor"
-								rx="4.816"
-								transform="matrix(.87303 .48767 -.49721 .86763 128.424 46.535)"
-							/><rect
-								width="9.631"
-								height="40.852"
-								fill="currentColor"
-								rx="4.816"
-								transform="matrix(.87303 .48767 -.49721 .86763 94.957 67.304)"
-							/>
-						</svg>
-						<span class="sr-only">Drizzle ORM Docs</span>
-					</a>
-				</Button>
-				<Button class=" w-1/2 bg-black p-0 text-white hover:bg-white hover:text-black">
-					<a
-						href="https://better-auth.com/docs"
-						class="flex h-full w-full flex-row items-center justify-center gap-2"
-					>
-						<svg
-							width="500"
-							height="500"
-							viewBox="0 0 500 500"
-							fill="none"
-							xmlns="http://www.w3.org/2000/svg"
-							class="size-5"
-						>
-							<!-- <rect width="500" height="500" fill="current" /> -->
-							<rect x="69" y="121" width="86.9879" height="259" fill="currentColor" />
-							<rect x="337.575" y="121" width="92.4247" height="259" fill="currentColor" />
-							<rect
-								x="427.282"
-								y="121"
-								width="83.4555"
-								height="174.52"
-								transform="rotate(90 427.282 121)"
-								fill="currentColor"
-							/>
-							<rect
-								x="430"
-								y="296.544"
-								width="83.4555"
-								height="177.238"
-								transform="rotate(90 430 296.544)"
-								fill="currentColor"
-							/>
-							<rect
-								x="252.762"
-								y="204.455"
-								width="92.0888"
-								height="96.7741"
-								transform="rotate(90 252.762 204.455)"
-								fill="currentColor"
-							/>
-							<span class="sr-only">Better Auth Docs</span>
-						</svg>
-					</a>
-				</Button>
-			</ButtonGroup.Root>
-			<ButtonGroup.Root class="w-full">
-				<Button class="w-1/2">
-					<a href="https://create.addi.lol/docs">addi-stack Docs</a>
-				</Button>
-				<Button class="w-1/2">
-					<a href="https://github.com/addidotlol/addi-stack">GitHub</a>
-				</Button>
-			</ButtonGroup.Root>
-		</Card.Footer>
-	</Card.Root>
+<svelte:head>
+	<title>hanabi control panel</title>
+</svelte:head>
+
+<main class="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-5 py-8 sm:px-8">
+	<header class="rounded-2xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur">
+		<p class="text-xs font-semibold tracking-wide text-muted-foreground">Hanabi</p>
+		<h1 class="mt-1 text-2xl font-semibold text-foreground sm:text-3xl">Control Panel</h1>
+		<p class="mt-2 text-sm text-muted-foreground">Manage Twitch connection and overlay settings.</p>
+	</header>
+
+	<section class="grid gap-4 md:grid-cols-2">
+		<article class="rounded-2xl border border-border bg-card p-5 shadow-sm">
+			<p class="text-xs font-semibold tracking-wide text-muted-foreground">Twitch Status</p>
+			<div class="mt-3 flex items-center gap-2">
+				<span
+					class="h-2.5 w-2.5 rounded-full"
+					class:bg-emerald-500={data.twitchConnected}
+					class:bg-amber-500={!data.twitchConnected}
+				></span>
+				<p class="text-sm font-medium">
+					{data.twitchConnected ? 'Connected' : 'Not connected'}
+				</p>
+			</div>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<a
+					href={resolve('/auth/twitch')}
+					class="inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+				>
+					Connect Twitch
+				</a>
+				<a
+					href={resolve('/overlay')}
+					target="_blank"
+					rel="noreferrer"
+					class="inline-flex items-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-accent"
+				>
+					Open Overlay
+				</a>
+			</div>
+		</article>
+
+		<article class="rounded-2xl border border-border bg-card p-5 shadow-sm">
+			<p class="text-xs font-semibold tracking-wide text-muted-foreground">Overlay Scene</p>
+			<div class="mt-3 flex flex-wrap gap-2">
+				<a
+					href={overlayBasePath}
+					target="_blank"
+					rel="noreferrer"
+					class="inline-flex items-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-accent"
+				>
+					Light Theme
+				</a>
+				<button
+					type="button"
+					onclick={openDarkOverlay}
+					class="inline-flex items-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-accent"
+				>
+					Dark Theme
+				</button>
+			</div>
+			<p class="mt-3 text-sm text-muted-foreground">
+				Use the same URL in OBS browser source, then set width 1920 and height 1080.
+			</p>
+		</article>
+	</section>
+
+	<section class="rounded-2xl border border-border bg-card p-5 shadow-sm">
+		<p class="text-xs font-semibold tracking-wide text-muted-foreground">Overlay Title</p>
+		<form class="mt-4 grid gap-3" onsubmit={saveTitle}>
+			<label class="grid gap-1">
+				<span class="text-sm font-medium">Title</span>
+				<input
+					type="text"
+					bind:value={title}
+					class="rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+					placeholder="cozy rain day stream"
+					maxlength="120"
+				/>
+			</label>
+			<label class="grid gap-1">
+				<span class="text-sm font-medium">Category</span>
+				<input
+					type="text"
+					bind:value={category}
+					class="rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+					placeholder="Just Chatting"
+					maxlength="80"
+				/>
+			</label>
+			<div class="flex items-center gap-3">
+				<button
+					type="submit"
+					disabled={saving}
+					class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+				>
+					{saving ? 'Saving...' : 'Save'}
+				</button>
+				{#if saveMessage}
+					<p class="text-sm text-muted-foreground">{saveMessage}</p>
+				{/if}
+			</div>
+		</form>
+	</section>
 </main>

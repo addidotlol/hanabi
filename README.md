@@ -15,7 +15,7 @@ currently, it handles:
 1. install deps
 
 ```sh
-pnpm install
+npm install
 ```
 
 2. create env file
@@ -35,10 +35,14 @@ TWITCH_REDIRECT_URI=http://localhost:5173/auth/twitch/callback
 3. run dev server
 
 ```sh
-pnpm run dev
+npm run dev
 ```
 
-4. connect Twitch account
+4. open the control panel
+
+Open `http://localhost:5173/`.
+
+5. connect Twitch account
 
 Open `http://localhost:5173/auth/twitch` and finish OAuth once.
 
@@ -48,6 +52,7 @@ Tokens are stored at `data/tokens.json`.
 
 - `/overlay` - main overlay scene
 - `/overlay?theme=dark` - dark variant
+- `/` - local control panel (connection status + overlay title editor)
 - `/auth/twitch` - start OAuth flow
 - `/api/events` - SSE stream used by overlay
 - `/api/overlay/title` - read/update overlay title data
@@ -55,11 +60,11 @@ Tokens are stored at `data/tokens.json`.
 ## scripts
 
 ```sh
-pnpm run dev
-pnpm run check
-pnpm run lint
-pnpm run build
-pnpm run preview
+npm run dev
+npm run check
+npm run lint
+npm run build
+npm run preview
 ```
 
 ## notes
