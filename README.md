@@ -9,6 +9,7 @@ currently, it handles:
 - twitch badge image proxying
 - betterttv & 7tv inline emotes in chat
 - editable stream title/category for the overlay scene
+- vtuber avatar streaming via [fuse](https://github.com/addidotlol/fuse)
 
 ## quick start
 
@@ -71,4 +72,4 @@ pnpm run preview
 
 - BTTV/7TV emote lists are cached server-side and refreshed periodically.
 - If your emote set changed and you do not see it yet, restart the app.
-- `FuseAvatar` in the overlay expects a local service at `http://localhost:9090`. (If you do not need the avatar, click the section in the UI to hide it.)
+- `FuseAvatar` in the overlay expects a [fuse](https://github.com/addidotlol/fuse) service at `http://localhost:9090`. (If you do not need the avatar, click the section in the UI to hide it.)
