@@ -15,7 +15,7 @@ currently, it handles:
 1. install deps
 
 ```sh
-npm install
+pnpm install
 ```
 
 2. create env file
@@ -35,18 +35,18 @@ TWITCH_REDIRECT_URI=http://localhost:5173/auth/twitch/callback
 3. run dev server
 
 ```sh
-npm run dev
+pnpm run dev
 ```
 
 4. open the control panel
 
-Open `http://localhost:5173/`.
+open `http://localhost:5173/`.
 
 5. connect Twitch account
 
-Open `http://localhost:5173/auth/twitch` and finish OAuth once.
+click "Login to Twitch" and connect your twitch account.
 
-Tokens are stored at `data/tokens.json`.
+tokens are stored at `data/tokens.json`.
 
 ## important routes
 
@@ -60,11 +60,11 @@ Tokens are stored at `data/tokens.json`.
 ## scripts
 
 ```sh
-npm run dev
-npm run check
-npm run lint
-npm run build
-npm run preview
+pnpm run dev
+pnpm run check
+pnpm run lint
+pnpm run build
+pnpm run preview
 ```
 
 ## notes

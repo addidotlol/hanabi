@@ -85,8 +85,16 @@
 					href={resolve('/auth/twitch')}
 					class="inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
 				>
-					Connect Twitch
+					{data.twitchConnected ? 'Reconnect Twitch' : 'Login to Twitch'}
 				</a>
+				<form method="POST" action={resolve('/auth/twitch/logout')}>
+					<button
+						type="submit"
+						class="inline-flex items-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-accent"
+					>
+						Log Out
+					</button>
+				</form>
 				<a
 					href={resolve('/overlay')}
 					target="_blank"
