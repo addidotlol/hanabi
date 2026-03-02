@@ -321,6 +321,15 @@
 			0 8px 28px var(--overlay-card-shadow-soft),
 			0 0 24px var(--glow),
 			inset 0 1px 0 oklch(1 0 0 / 0.15);
+		/* Subtle diagonal stripe texture (avatar's outfit) */
+		background-image: repeating-linear-gradient(
+			-55deg,
+			var(--overlay-stripe-b) 0px,
+			var(--overlay-stripe-b) 1px,
+			transparent 1px,
+			transparent 8px
+		);
+		background-blend-mode: overlay;
 	}
 
 	.card-accent-line {

@@ -36,6 +36,8 @@
 			displayName: string;
 			color?: string;
 			message: string;
+			bttvEmotes?: Array<{ id: string; name: string; start: number; end: number; url: string }>;
+			seventvEmotes?: Array<{ id: string; name: string; start: number; end: number; url: string }>;
 			badges: Array<{ id: string; version: string }>;
 		};
 	}
@@ -102,6 +104,8 @@
 		displayName: string;
 		color?: string;
 		message: string;
+		bttvEmotes?: Array<{ id: string; name: string; start: number; end: number; url: string }>;
+		seventvEmotes?: Array<{ id: string; name: string; start: number; end: number; url: string }>;
 		badges: Array<{ id: string; version?: string }>;
 	} | null = $state(null);
 	let tickerHasFollow = $state(false);
@@ -234,6 +238,8 @@
 				displayName: payload.data.displayName,
 				color: payload.data.color,
 				message: payload.data.message,
+				bttvEmotes: payload.data.bttvEmotes,
+				seventvEmotes: payload.data.seventvEmotes,
 				badges: payload.data.badges
 			};
 			tickerHasChat = true;
@@ -289,6 +295,35 @@
 
 <div class="overlay" class:dark={theme === 'dark'}>
 	<RainEffect count={25} />
+
+	<!-- ═══ Decorative corner elements (avatar-themed) ═══ -->
+	<div class="corner-decor bottom-right" aria-hidden="true">
+		<svg width="60" height="60" viewBox="0 0 60 60" fill="none" opacity="0.05">
+			<!-- Raindrops cluster -->
+			<path d="M20 5 C20 5 28 18 20 28 C12 18 20 5 20 5Z" fill="var(--overlay-bow, currentColor)" />
+			<path
+				d="M40 15 C40 15 46 24 40 31 C34 24 40 15 40 15Z"
+				fill="var(--overlay-mint, currentColor)"
+			/>
+			<path
+				d="M15 30 C15 30 20 38 15 44 C10 38 15 30 15 30Z"
+				fill="var(--overlay-bow, currentColor)"
+			/>
+		</svg>
+	</div>
+	<div class="corner-decor bottom-left-decor" aria-hidden="true">
+		<svg width="50" height="50" viewBox="0 0 50 50" fill="none" opacity="0.05">
+			<!-- Star cluster (hair clips) -->
+			<path
+				d="M15 5 L17 11 L23 11.5 L18.5 15 L20 21 L15 17.5 L10 21 L11.5 15 L7 11.5 L13 11Z"
+				fill="var(--overlay-mint, currentColor)"
+			/>
+			<path
+				d="M35 20 L36.5 24 L41 24.3 L37.5 27 L38.5 31 L35 28.5 L31.5 31 L32.5 27 L29 24.3 L33.5 24Z"
+				fill="var(--overlay-blush, currentColor)"
+			/>
+		</svg>
+	</div>
 
 	<!-- ═══ Full-screen effects (behind alerts, above rain) ═══ -->
 	<ScreenEffects bind:this={screenEffects} />
@@ -352,6 +387,33 @@
 		height: 1080px;
 		overflow: hidden;
 		font-family: var(--font-sans, 'Quicksand', system-ui, sans-serif);
+	}
+
+	/* ── Decorative corner elements ── */
+	.corner-decor {
+		position: absolute;
+		pointer-events: none;
+		z-index: 5;
+	}
+	.corner-decor.bottom-right {
+		bottom: 40px;
+		right: 390px;
+		animation: corner-bob 10s ease-in-out 2s infinite;
+	}
+	.corner-decor.bottom-left-decor {
+		bottom: 15px;
+		left: 530px;
+		animation: corner-bob 7s ease-in-out 1s infinite;
+	}
+
+	@keyframes corner-bob {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0deg);
+		}
+		50% {
+			transform: translateY(-4px) rotate(2deg);
+		}
 	}
 
 	/* ── VTuber Avatar — bottom-left, pinned to the floor ── */

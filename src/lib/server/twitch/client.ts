@@ -4,6 +4,8 @@ import { EventSubWsListener } from '@twurple/eventsub-ws';
 import type { RefreshingAuthProvider } from '@twurple/auth';
 import { ResultAsync } from 'neverthrow';
 import { broadcastValidated } from './sse.js';
+import { findBttvEmotes, startBttv, stopBttv } from './bttv.js';
+import { findSevenTvEmotes, startSevenTv, stopSevenTv } from './seventv.js';
 import type { TwitchEvent } from './schemas.js';
 
 // ---------------------------------------------------------------------------
@@ -34,6 +36,9 @@ function emit(event: TwitchEvent): void {
 
 function setupChatListeners(chat: ChatClient, channel: string): void {
 	chat.onMessage((_channel, _user, _message, msg) => {
+		const bttvEmotes = findBttvEmotes(msg.text);
+		const seventvEmotes = findSevenTvEmotes(msg.text);
+
 		emit({
 			type: 'chat.message',
 			data: {
@@ -43,6 +48,8 @@ function setupChatListeners(chat: ChatClient, channel: string): void {
 				displayName: msg.userInfo.displayName,
 				color: msg.userInfo.color ?? undefined,
 				message: msg.text,
+				bttvEmotes,
+				seventvEmotes,
 				emotes: msg.emoteOffsets
 					? Array.from(msg.emoteOffsets.entries()).map(([id, ranges]) => ({
 							id,
@@ -430,6 +437,8 @@ export function startClients(
 				authProvider,
 				channels: [channel]
 			});
+			await startBttv(userId);
+			await startSevenTv(userId);
 			setupChatListeners(chatClient, channel);
 			await chatClient.connect();
 			console.log(`[hanabi/chat] Connected to IRC channel #${channel}`);
@@ -465,6 +474,9 @@ export async function stopClients(): Promise<void> {
 		chatClient = null;
 		console.log('[hanabi/chat] Chat client disconnected');
 	}
+
+	stopBttv();
+	stopSevenTv();
 
 	apiClient = null;
 }

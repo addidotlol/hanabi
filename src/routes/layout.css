@@ -59,9 +59,9 @@
 	--shadow-2xl: 0px 4px 10px 0px hsl(217 20% 35% / 0.25);
 	--tracking-normal: 0.01em;
 
-	/* Overlay-specific tokens (cloud/rain theme) */
-	--overlay-glass: oklch(0.97 0.01 230 / 0.72);
-	--overlay-glass-border: oklch(0.85 0.03 230 / 0.35);
+	/* Overlay-specific tokens (cloud/rain theme — avatar palette) */
+	--overlay-glass: oklch(0.97 0.012 220 / 0.74);
+	--overlay-glass-border: oklch(0.82 0.04 215 / 0.38);
 	--overlay-glass-text: oklch(0.25 0.04 250);
 	--overlay-glass-text-muted: oklch(0.45 0.03 250);
 	--overlay-cloud-fill: oklch(0.94 0.02 220 / 0.55);
@@ -75,10 +75,20 @@
 	--overlay-badge-mod: oklch(0.55 0.14 155);
 	--overlay-badge-vip: oklch(0.65 0.14 85);
 	--overlay-badge-sub: oklch(0.6 0.16 350);
-	--overlay-card-bg: oklch(0.98 0.005 230 / 0.92);
-	--overlay-card-border: oklch(0.78 0.03 230 / 0.4);
+	--overlay-card-bg: oklch(0.98 0.008 218 / 0.92);
+	--overlay-card-border: oklch(0.78 0.035 218 / 0.42);
 	--overlay-card-shadow: oklch(0.3 0.02 240 / 0.08);
 	--overlay-card-shadow-soft: oklch(0.3 0.02 240 / 0.05);
+	/* Avatar accent colors */
+	--overlay-bear: oklch(0.62 0.02 250);
+	--overlay-bear-soft: oklch(0.75 0.015 245 / 0.4);
+	--overlay-blush: oklch(0.78 0.12 10);
+	--overlay-blush-soft: oklch(0.85 0.08 10 / 0.25);
+	--overlay-mint: oklch(0.82 0.08 175);
+	--overlay-mint-soft: oklch(0.9 0.05 175 / 0.35);
+	--overlay-bow: oklch(0.7 0.1 230);
+	--overlay-stripe-a: oklch(0.88 0.06 195 / 0.3);
+	--overlay-stripe-b: oklch(0.96 0.01 220 / 0.15);
 }
 
 .dark {
@@ -135,7 +145,7 @@
 	--shadow-xl: 0px 8px 15px 0px hsl(0 0% 0% / 0.4), 0px 8px 10px -1px hsl(0 0% 0% / 0.4);
 	--shadow-2xl: 0px 8px 15px 0px hsl(0 0% 0% / 1);
 
-	/* Overlay-specific tokens (cloud/rain theme) - dark */
+	/* Overlay-specific tokens (cloud/rain theme — avatar palette) - dark */
 	--overlay-glass: oklch(0.2 0.025 260 / 0.72);
 	--overlay-glass-border: oklch(0.4 0.04 250 / 0.25);
 	--overlay-glass-text: oklch(0.93 0.01 240);
@@ -155,6 +165,16 @@
 	--overlay-card-border: oklch(0.4 0.04 250 / 0.35);
 	--overlay-card-shadow: oklch(0 0 0 / 0.15);
 	--overlay-card-shadow-soft: oklch(0 0 0 / 0.1);
+	/* Avatar accent colors - dark */
+	--overlay-bear: oklch(0.55 0.02 250);
+	--overlay-bear-soft: oklch(0.4 0.015 245 / 0.4);
+	--overlay-blush: oklch(0.65 0.1 10);
+	--overlay-blush-soft: oklch(0.5 0.06 10 / 0.25);
+	--overlay-mint: oklch(0.65 0.06 175);
+	--overlay-mint-soft: oklch(0.45 0.04 175 / 0.35);
+	--overlay-bow: oklch(0.6 0.08 230);
+	--overlay-stripe-a: oklch(0.35 0.04 195 / 0.3);
+	--overlay-stripe-b: oklch(0.25 0.01 220 / 0.15);
 }
 
 @theme inline {

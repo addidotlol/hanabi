@@ -287,27 +287,33 @@
 			<div class="disconnect-card">
 				<svg
 					class="disconnect-cloud"
-					width="48"
+					width="52"
 					height="36"
-					viewBox="0 0 36 28"
+					viewBox="0 0 42 30"
 					fill="none"
 					aria-hidden="true"
 				>
+					<!-- Cloud body -->
 					<path
-						d="M28 21H8C4.4 21 1.5 18.1 1.5 14.5C1.5 11.4 3.7 8.8 6.6 8.3C6.6 8.1 6.6 7.9 6.6 7.7C6.6 4.3 9.4 1.5 12.8 1.5C15.2 1.5 17.2 2.9 18.2 5C18.8 4.6 19.6 4.4 20.4 4.4C23.1 4.4 25.3 6.6 25.3 9.3C25.3 9.5 25.3 9.6 25.3 9.8C29.2 10.2 32.2 13.5 32.2 17.5C32.2 19.4 30.3 21 28 21Z"
+						d="M32 24H10C6 24 3 21 3 17.5C3 14.5 5.3 12 8.2 11.5C8.2 11.3 8.2 11 8.2 10.8C8.2 7.3 11 4.5 14.5 4.5C17 4.5 19.1 6 20.1 8.1C20.8 7.7 21.6 7.5 22.5 7.5C25.3 7.5 27.5 9.7 27.5 12.5C27.5 12.7 27.5 12.8 27.5 13C31.5 13.4 34.5 16.8 34.5 20.8C34.5 22.7 33.5 24 32 24Z"
 						fill="oklch(0.72 0.15 25 / 0.5)"
 						stroke="var(--overlay-card-border)"
 						stroke-width="0.8"
 					/>
 					<!-- Sad face -->
-					<circle cx="13.5" cy="12.5" r="1.3" fill="var(--overlay-glass-text-muted)" />
-					<circle cx="20.5" cy="12.5" r="1.3" fill="var(--overlay-glass-text-muted)" />
+					<circle cx="16" cy="15.5" r="1.5" fill="var(--overlay-glass-text-muted)" />
+					<circle cx="26" cy="15.5" r="1.5" fill="var(--overlay-glass-text-muted)" />
 					<path
-						d="M13.5 17.5 Q17 15.5 20.5 17.5"
+						d="M15 21 Q21 18 27 21"
 						stroke="var(--overlay-glass-text-muted)"
 						stroke-width="1.1"
 						stroke-linecap="round"
 						fill="none"
+					/>
+					<!-- Tear drop -->
+					<path
+						d="M17.5 17.5 C17.5 17.5 18.5 20 17.5 21.5 C16.5 20 17.5 17.5 17.5 17.5Z"
+						fill="oklch(0.72 0.08 220 / 0.4)"
 					/>
 				</svg>
 				<span class="disconnect-text">uh oh! reconnecting...</span>

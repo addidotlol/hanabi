@@ -11,6 +11,20 @@ const chatMessageData = type({
 	displayName: 'string',
 	color: 'string | undefined',
 	message: 'string',
+	'bttvEmotes?': type({
+		id: 'string',
+		name: 'string',
+		start: 'number',
+		end: 'number',
+		url: 'string'
+	}).array(),
+	'seventvEmotes?': type({
+		id: 'string',
+		name: 'string',
+		start: 'number',
+		end: 'number',
+		url: 'string'
+	}).array(),
 	'emotes?': type({ id: 'string', name: 'string', start: 'number', end: 'number' }).array(),
 	badges: type({ id: 'string', version: 'string' }).array(),
 	isFirst: 'boolean',

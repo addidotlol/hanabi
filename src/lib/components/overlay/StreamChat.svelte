@@ -9,11 +9,15 @@
 		id: string;
 		displayName: string;
 		color: string;
-		message: string;
+		content: ChatContentPart[];
 		badges: Badge[];
 		tilt: number;
 		nudge: number;
 	}
+
+	type ChatContentPart =
+		| { type: 'text'; value: string }
+		| { type: 'emote'; name: string; src: string };
 
 	type Badge = { id: string; version?: string };
 
@@ -22,8 +26,14 @@
 		displayName: string;
 		color?: string;
 		message: string;
+		bttvEmotes?: BttvEmote[];
+		seventvEmotes?: SevenTvEmote[];
 		badges: Badge[];
 	}
+
+	type BttvEmote = { id: string; name: string; start: number; end: number; url: string };
+	type SevenTvEmote = { id: string; name: string; start: number; end: number; url: string };
+	type ExternalEmote = BttvEmote | SevenTvEmote;
 
 	interface Props {
 		mockMode?: boolean;
@@ -151,7 +161,7 @@
 	let lastLiveId: string | null = null;
 	let modeEpoch = 0;
 	let messageQueue = Promise.resolve();
-	const badgeImageCache = new Map<string, Promise<void>>();
+	const assetImageCache = new Map<string, Promise<void>>();
 
 	const tilts = [-1.2, 0.7, -0.3, 0.9, -0.8, 0.5, -0.6, 1.0];
 	const nudges = [0, 4, -3, 6, -2, 5, -4, 2];
@@ -171,11 +181,40 @@
 			id: `msg-${msgCounter}-${Date.now()}`,
 			displayName: user.displayName,
 			color: user.color,
-			message,
+			content: [{ type: 'text', value: message }],
 			badges: user.badges,
 			tilt: randomTilt(),
 			nudge: randomNudge()
 		};
+	}
+
+	function buildChatContent(message: string, emotes: ExternalEmote[] = []): ChatContentPart[] {
+		if (emotes.length === 0) {
+			return [{ type: 'text', value: message }];
+		}
+
+		const sorted = [...emotes].sort((a, b) => a.start - b.start);
+		const parts: ChatContentPart[] = [];
+		let cursor = 0;
+
+		for (const emote of sorted) {
+			if (emote.start < cursor || emote.end < emote.start || emote.end >= message.length) continue;
+			if (cursor < emote.start) {
+				parts.push({ type: 'text', value: message.slice(cursor, emote.start) });
+			}
+			parts.push({ type: 'emote', name: emote.name, src: emote.url });
+			cursor = emote.end + 1;
+		}
+
+		if (cursor < message.length) {
+			parts.push({ type: 'text', value: message.slice(cursor) });
+		}
+
+		if (parts.length === 0) {
+			return [{ type: 'text', value: message }];
+		}
+
+		return parts;
 	}
 
 	function fallbackColor(displayName: string): string {
@@ -191,8 +230,8 @@
 		messages = [...messages.slice(-(MAX_VISIBLE - 1)), message];
 	}
 
-	function preloadBadgeImage(src: string): Promise<void> {
-		const cached = badgeImageCache.get(src);
+	function preloadImage(src: string): Promise<void> {
+		const cached = assetImageCache.get(src);
 		if (cached) return cached;
 
 		const pending = new Promise<void>((resolve) => {
@@ -202,22 +241,26 @@
 			img.src = src;
 		});
 
-		badgeImageCache.set(src, pending);
+		assetImageCache.set(src, pending);
 		return pending;
 	}
 
-	async function waitForBadgeImages(badges: Badge[]): Promise<void> {
-		const sources = badges
+	async function waitForMessageAssets(message: ChatMessage): Promise<void> {
+		const badgeSources = message.badges
 			.filter((badge) => Boolean(badge.version))
 			.map((badge) => badgeSrc(badge as { id: string; version: string }));
+		const bttvSources = message.content
+			.filter((part): part is Extract<ChatContentPart, { type: 'emote' }> => part.type === 'emote')
+			.map((part) => part.src);
+		const sources = [...badgeSources, ...bttvSources];
 
 		if (sources.length === 0) return;
-		await Promise.all(sources.map((src) => preloadBadgeImage(src)));
+		await Promise.all(sources.map((src) => preloadImage(src)));
 	}
 
 	function enqueueMessage(message: ChatMessage, epoch: number) {
 		messageQueue = messageQueue.then(async () => {
-			await waitForBadgeImages(message.badges);
+			await waitForMessageAssets(message);
 			if (epoch !== modeEpoch) return;
 			addMessage(message);
 		});
@@ -254,7 +297,10 @@
 				id: liveMessage.id,
 				displayName: liveMessage.displayName,
 				color: liveMessage.color ?? fallbackColor(liveMessage.displayName),
-				message: liveMessage.message,
+				content: buildChatContent(liveMessage.message, [
+					...(liveMessage.seventvEmotes ?? []),
+					...(liveMessage.bttvEmotes ?? [])
+				]),
 				badges: liveMessage.badges,
 				tilt: randomTilt(),
 				nudge: randomNudge()
@@ -265,7 +311,7 @@
 </script>
 
 <div class="chat-section">
-	<!-- Label -->
+	<!-- Label — bear paw + cloud icon with striped accent -->
 	<div class="chat-label">
 		<svg
 			class="label-icon"
@@ -282,6 +328,7 @@
 			/>
 		</svg>
 		<span class="label-text">chat</span>
+		<span class="label-stripe" aria-hidden="true"></span>
 	</div>
 
 	<!-- Bubbles -->
@@ -309,7 +356,23 @@
 					{/each}
 					<span class="bubble-author" style:color={msg.color}>{msg.displayName}</span>
 				</span>
-				<span class="bubble-text">{msg.message}</span>
+				<span class="bubble-text">
+					{#each msg.content as part, index (`${msg.id}-${index}`)}
+						{#if part.type === 'text'}
+							{part.value}
+						{:else}
+							<img
+								class="inline-block h-[28px] w-[28px] align-middle"
+								src={part.src}
+								alt={part.name}
+								loading="lazy"
+								decoding="async"
+								width="28"
+								height="28"
+							/>
+						{/if}
+					{/each}
+				</span>
 			</div>
 		{/each}
 	</div>
@@ -338,6 +401,26 @@
 		align-self: flex-end;
 		flex-shrink: 0;
 		transform: rotate(-1.3deg);
+		position: relative;
+		overflow: hidden;
+	}
+
+	/* Tiny striped accent bar (avatar's sock stripes) */
+	.label-stripe {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		height: 3px;
+		background: repeating-linear-gradient(
+			90deg,
+			var(--overlay-mint) 0px,
+			var(--overlay-mint) 4px,
+			transparent 4px,
+			transparent 7px
+		);
+		opacity: 0.4;
+		border-radius: 0 0 8px 8px;
 	}
 
 	.label-icon {
@@ -382,6 +465,29 @@
 			0 4px 12px var(--overlay-card-shadow-soft);
 		line-height: 1.5;
 		flex-shrink: 0;
+		position: relative;
+		/* Subtle striped texture on every other bubble */
+		background-image: repeating-linear-gradient(
+			-55deg,
+			var(--overlay-stripe-b) 0px,
+			var(--overlay-stripe-b) 1px,
+			transparent 1px,
+			transparent 6px
+		);
+		background-blend-mode: overlay;
+	}
+
+	/* Tiny raindrop on last bubble's corner */
+	.bubble:last-child::after {
+		content: '';
+		position: absolute;
+		bottom: -5px;
+		right: 6px;
+		width: 4px;
+		height: 6px;
+		background: var(--overlay-bow);
+		opacity: 0.3;
+		clip-path: path('M2 0 C2 0 4 3 2 5.5 C0 3 2 0 2 0');
 	}
 
 	.bubble-author {

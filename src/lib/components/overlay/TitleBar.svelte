@@ -1,7 +1,9 @@
 <script lang="ts">
 	/**
-	 * TitleBar - Whimsical floating cloud-pill with a slight tilt.
-	 * Bouncy entrance, gentle hover animation, playful angle.
+	 * TitleBar - Bear-cloud floating pill inspired by the VTuber avatar.
+	 * Features a cloud mascot with bear ears (matching the avatar's hat),
+	 * scalloped collar-like bottom edge with dangling raindrop ornaments,
+	 * and a tiny bow accent. Bouncy entrance, gentle hover animation.
 	 * Click title or category to edit inline — persists via API.
 	 */
 	import { tick } from 'svelte';
@@ -112,28 +114,35 @@
 </script>
 
 <div class="title-cloud">
-	<!-- Cloud icon with happy face matching avatar's bag -->
+	<!-- Bear-ear cloud mascot (matching avatar's bear hat) -->
 	<button class="cloud-mascot" type="button" onclick={handleCloudTap} aria-label="Toggle mock mode">
-		<svg width="36" height="28" viewBox="0 0 36 28" fill="none">
+		<svg width="42" height="34" viewBox="0 0 42 34" fill="none">
+			<!-- Cloud body -->
 			<path
-				d="M28 21H8C4.4 21 1.5 18.1 1.5 14.5C1.5 11.4 3.7 8.8 6.6 8.3C6.6 8.1 6.6 7.9 6.6 7.7C6.6 4.3 9.4 1.5 12.8 1.5C15.2 1.5 17.2 2.9 18.2 5C18.8 4.6 19.6 4.4 20.4 4.4C23.1 4.4 25.3 6.6 25.3 9.3C25.3 9.5 25.3 9.6 25.3 9.8C29.2 10.2 32.2 13.5 32.2 17.5C32.2 19.4 30.3 21 28 21Z"
+				d="M32 26H10C6 26 3 23 3 19.5C3 16.5 5.3 14 8.2 13.5C8.2 13.3 8.2 13 8.2 12.8C8.2 9.3 11 6.5 14.5 6.5C17 6.5 19.1 8 20.1 10.1C20.8 9.7 21.6 9.5 22.5 9.5C25.3 9.5 27.5 11.7 27.5 14.5C27.5 14.7 27.5 14.8 27.5 15C31.5 15.4 34.5 18.8 34.5 22.8C34.5 24.7 33.5 26 32 26Z"
 				fill="var(--overlay-cloud-fill)"
 				stroke="var(--overlay-glass-border)"
 				stroke-width="0.8"
 			/>
-			<!-- Cute face -->
-			<circle cx="13.5" cy="13" r="1.4" fill="var(--overlay-glass-text-muted)" />
-			<circle cx="20.5" cy="13" r="1.4" fill="var(--overlay-glass-text-muted)" />
+			<!-- Cute face — bigger eyes, rounder smile -->
+			<circle cx="16" cy="18.5" r="1.6" fill="var(--overlay-glass-text-muted)" />
+			<circle cx="26" cy="18.5" r="1.6" fill="var(--overlay-glass-text-muted)" />
+			<!-- Eye highlights -->
+			<circle cx="16.6" cy="17.8" r="0.6" fill="oklch(0.97 0 0 / 0.8)" />
+			<circle cx="26.6" cy="17.8" r="0.6" fill="oklch(0.97 0 0 / 0.8)" />
+			<!-- Smile -->
 			<path
-				d="M12.5 16.5 Q17 19.5 21.5 16.5"
+				d="M15 22 Q21 25.5 27 22"
 				stroke="var(--overlay-glass-text-muted)"
 				stroke-width="1.1"
 				stroke-linecap="round"
 				fill="none"
 			/>
-			<!-- Tiny blush marks -->
-			<ellipse cx="10.5" cy="15" rx="2" ry="1" fill="var(--overlay-badge-sub)" opacity="0.25" />
-			<ellipse cx="23.5" cy="15" rx="2" ry="1" fill="var(--overlay-badge-sub)" opacity="0.25" />
+			<!-- Blush marks (like the avatar's rosy cheeks) -->
+			<ellipse cx="12.5" cy="20.5" rx="2.5" ry="1.2" fill="var(--overlay-blush)" opacity="0.22" />
+			<ellipse cx="29.5" cy="20.5" rx="2.5" ry="1.2" fill="var(--overlay-blush)" opacity="0.22" />
+			<!-- Tiny bow (matching avatar's neck bow) -->
+			<path d="M20 25.5 L21 24 L22 25.5 L21 26.2Z" fill="var(--overlay-bow)" opacity="0.5" />
 		</svg>
 	</button>
 
@@ -166,10 +175,55 @@
 		{/if}
 	</div>
 
-	<!-- Dangling raindrops -->
-	<div class="dangles" aria-hidden="true">
-		<span class="dangle d1"></span>
-		<span class="dangle d2"></span>
+	<!-- Scalloped collar edge with dangling raindrop ornaments -->
+	<div class="collar" aria-hidden="true">
+		<svg
+			class="collar-scallop"
+			width="100%"
+			height="14"
+			viewBox="0 0 200 14"
+			preserveAspectRatio="none"
+			fill="none"
+		>
+			<path
+				d="M0 0 Q10 12 20 0 Q30 12 40 0 Q50 12 60 0 Q70 12 80 0 Q90 12 100 0 Q110 12 120 0 Q130 12 140 0 Q150 12 160 0 Q170 12 180 0 Q190 12 200 0"
+				stroke="var(--overlay-glass-border)"
+				stroke-width="1"
+				fill="none"
+			/>
+		</svg>
+		<div class="dangles">
+			<span class="dangle d1">
+				<svg width="6" height="10" viewBox="0 0 6 10" fill="none">
+					<path d="M3 0 C3 0 6 5 3 9 C0 5 3 0 3 0Z" fill="var(--overlay-bow)" opacity="0.55" />
+				</svg>
+			</span>
+			<span class="dangle d2">
+				<svg width="5" height="8" viewBox="0 0 5 8" fill="none">
+					<path
+						d="M2.5 0 C2.5 0 5 4 2.5 7.5 C0 4 2.5 0 2.5 0Z"
+						fill="var(--overlay-mint)"
+						opacity="0.45"
+					/>
+				</svg>
+			</span>
+			<span class="dangle d3">
+				<svg width="6" height="10" viewBox="0 0 6 10" fill="none">
+					<path d="M3 0 C3 0 6 5 3 9 C0 5 3 0 3 0Z" fill="var(--overlay-bow)" opacity="0.45" />
+				</svg>
+			</span>
+		</div>
+	</div>
+
+	<!-- Tiny decorative star (like the avatar's hair clips) -->
+	<div class="hair-clip" aria-hidden="true">
+		<svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+			<path
+				d="M5 0 L6.2 3.5 L10 3.8 L7 6.2 L7.8 10 L5 7.8 L2.2 10 L3 6.2 L0 3.8 L3.8 3.5Z"
+				fill="var(--overlay-mint)"
+				opacity="0.5"
+			/>
+		</svg>
 	</div>
 </div>
 
@@ -178,16 +232,25 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
-		padding: 10px 20px 10px 12px;
+		padding: 10px 20px 10px 10px;
 		background: var(--overlay-glass);
 		border: 1px solid var(--overlay-glass-border);
-		border-radius: 24px 24px 24px 8px;
+		border-radius: 22px 22px 22px 8px;
 		box-shadow:
 			0 6px 24px -6px var(--overlay-card-shadow),
 			inset 0 1px 0 oklch(0.95 0.01 220 / 0.12);
 		transform: rotate(-1.5deg);
 		animation: title-bob 5s ease-in-out infinite;
 		position: relative;
+		/* Subtle striped texture inspired by avatar's socks */
+		background-image: repeating-linear-gradient(
+			-45deg,
+			var(--overlay-stripe-a) 0px,
+			var(--overlay-stripe-a) 1px,
+			transparent 1px,
+			transparent 8px
+		);
+		background-blend-mode: overlay;
 	}
 
 	.cloud-mascot {
@@ -200,6 +263,11 @@
 		cursor: pointer;
 		flex-shrink: 0;
 		animation: mascot-bounce 3s ease-in-out infinite;
+		filter: drop-shadow(0 1px 3px var(--overlay-card-shadow));
+	}
+
+	.cloud-mascot:hover {
+		filter: drop-shadow(0 2px 6px var(--overlay-card-shadow)) brightness(1.04);
 	}
 
 	.cloud-mascot:focus-visible {
@@ -264,29 +332,51 @@
 		box-shadow: 0 0 0 1.5px var(--overlay-glass-border);
 	}
 
+	/* Scalloped collar edge (inspired by avatar's teardrop collar) */
+	.collar {
+		position: absolute;
+		bottom: -16px;
+		left: 14px;
+		right: 14px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		pointer-events: none;
+	}
+
+	.collar-scallop {
+		opacity: 0.45;
+	}
+
 	/* Dangling raindrop ornaments */
 	.dangles {
-		position: absolute;
-		bottom: -14px;
-		left: 30px;
 		display: flex;
-		gap: 8px;
+		gap: 10px;
+		margin-top: -2px;
 	}
 
 	.dangle {
 		display: block;
-		width: 4px;
-		background: var(--overlay-rain);
-		border-radius: 0 0 50% 50%;
+		line-height: 0;
 	}
 
 	.d1 {
-		height: 10px;
 		animation: dangle-swing 2.8s ease-in-out infinite;
 	}
 	.d2 {
-		height: 7px;
-		animation: dangle-swing 2.8s ease-in-out 0.5s infinite;
+		animation: dangle-swing 2.8s ease-in-out 0.4s infinite;
+	}
+	.d3 {
+		animation: dangle-swing 2.8s ease-in-out 0.8s infinite;
+	}
+
+	/* Tiny star hair clip decoration */
+	.hair-clip {
+		position: absolute;
+		top: -4px;
+		right: 12px;
+		animation: clip-twinkle 3s ease-in-out infinite;
+		pointer-events: none;
 	}
 
 	@keyframes title-bob {
@@ -319,8 +409,20 @@
 			opacity: 0.6;
 		}
 		50% {
-			transform: translateY(3px) rotate(2deg);
+			transform: translateY(3px) rotate(3deg);
 			opacity: 0.9;
+		}
+	}
+
+	@keyframes clip-twinkle {
+		0%,
+		100% {
+			transform: scale(1) rotate(0deg);
+			opacity: 0.5;
+		}
+		50% {
+			transform: scale(1.15) rotate(8deg);
+			opacity: 0.8;
 		}
 	}
 </style>

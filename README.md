@@ -1,42 +1,69 @@
-# sv
+# hanabi
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+simple twitch overlay using twurple & sveltekit
 
-## Creating a project
+currently, it handles:
 
-If you're seeing this, you've probably already done this step. Congrats!
+- live chat over SSE
+- event alerts (follows, subs, raids, cheers, polls, predictions, hype train)
+- twitch badge image proxying
+- betterttv & 7tv inline emotes in chat
+- editable stream title/category for the overlay scene
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## quick start
 
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv create --template minimal --types ts --no-install hanabi
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+1. install deps
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm install
 ```
 
-## Building
-
-To create a production version of your app:
+2. create env file
 
 ```sh
-npm run build
+cp .env.example .env
 ```
 
-You can preview the production build with `npm run preview`.
+Then fill these values:
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```env
+TWITCH_CLIENT_ID=...
+TWITCH_CLIENT_SECRET=...
+TWITCH_REDIRECT_URI=http://localhost:5173/auth/twitch/callback
+```
+
+3. run dev server
+
+```sh
+pnpm run dev
+```
+
+4. connect Twitch account
+
+Open `http://localhost:5173/auth/twitch` and finish OAuth once.
+
+Tokens are stored at `data/tokens.json`.
+
+## important routes
+
+- `/overlay` - main overlay scene
+- `/overlay?theme=dark` - dark variant
+- `/auth/twitch` - start OAuth flow
+- `/api/events` - SSE stream used by overlay
+- `/api/overlay/title` - read/update overlay title data
+
+## scripts
+
+```sh
+pnpm run dev
+pnpm run check
+pnpm run lint
+pnpm run build
+pnpm run preview
+```
+
+## notes
+
+- BTTV/7TV emote lists are cached server-side and refreshed periodically.
+- If your emote set changed and you do not see it yet, restart the app.
+- `FuseAvatar` in the overlay expects a local service at `http://localhost:9090`. (If you do not need the avatar, click the section in the UI to hide it.)

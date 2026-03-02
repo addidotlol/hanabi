@@ -278,10 +278,16 @@
 	<div class="events-stack">
 		<!-- Header row -->
 		<div class="events-header">
-			<div class="header-label" style:--header-rot="{headerLabelRot}deg">
-				<span class="header-icon">{active.icon}</span>
-				<span class="header-text">{active.label}</span>
-			</div>
+			{#key activeIndex}
+				<div
+					class="header-label"
+					class:label-exit={phase === 'out'}
+					style:--header-rot="{headerLabelRot}deg"
+				>
+					<span class="header-icon">{active.icon}</span>
+					<span class="header-text">{active.label}</span>
+				</div>
+			{/key}
 			{#if visibleCategories.length > 1}
 				<div class="header-pips" style:--pips-rot="{headerPipsRot}deg">
 					{#each visibleCategories as _, i}
@@ -348,7 +354,32 @@
 			0 1px 3px var(--overlay-card-shadow),
 			0 3px 8px var(--overlay-card-shadow-soft);
 		transform: rotate(var(--header-rot));
-		transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+		position: relative;
+		overflow: hidden;
+		animation: label-enter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+
+	.header-label.label-exit {
+		animation: label-exit 0.35s cubic-bezier(0.55, 0, 1, 0.45) both;
+	}
+
+	/* Striped bottom accent (avatar sock stripes) */
+	.header-label::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		height: 3px;
+		background: repeating-linear-gradient(
+			90deg,
+			var(--overlay-mint) 0px,
+			var(--overlay-mint) 4px,
+			transparent 4px,
+			transparent 7px
+		);
+		opacity: 0.4;
+		border-radius: 0 0 8px 8px;
 	}
 
 	.header-icon {
@@ -431,6 +462,29 @@
 		box-shadow:
 			0 1px 3px var(--overlay-card-shadow),
 			0 4px 12px var(--overlay-card-shadow-soft);
+		position: relative;
+		/* Subtle diagonal stripe texture */
+		background-image: repeating-linear-gradient(
+			-55deg,
+			var(--overlay-stripe-b) 0px,
+			var(--overlay-stripe-b) 1px,
+			transparent 1px,
+			transparent 6px
+		);
+		background-blend-mode: overlay;
+	}
+
+	/* Tiny blush dot on every other card */
+	.card-row:nth-child(odd) .event-card::before {
+		content: '';
+		position: absolute;
+		top: 3px;
+		right: 5px;
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: var(--overlay-blush);
+		opacity: 0.2;
 	}
 
 	.card-icon {
@@ -488,6 +542,36 @@
 		100% {
 			opacity: 0;
 			transform: rotate(calc(var(--rot) - 5deg)) scale(0.8) translateY(20px);
+		}
+	}
+
+	/* ── Header label transition ── */
+	@keyframes label-enter {
+		0% {
+			opacity: 0;
+			transform: rotate(calc(var(--header-rot) + 4deg)) scale(0.7) translateY(-12px);
+		}
+		50% {
+			opacity: 1;
+			transform: rotate(calc(var(--header-rot) - 1.5deg)) scale(1.06) translateY(3px);
+		}
+		75% {
+			transform: rotate(calc(var(--header-rot) + 0.5deg)) scale(0.98) translateY(-1px);
+		}
+		100% {
+			opacity: 1;
+			transform: rotate(var(--header-rot)) scale(1) translateY(0);
+		}
+	}
+
+	@keyframes label-exit {
+		0% {
+			opacity: 1;
+			transform: rotate(var(--header-rot)) scale(1) translateY(0);
+		}
+		100% {
+			opacity: 0;
+			transform: rotate(calc(var(--header-rot) - 4deg)) scale(0.75) translateY(10px);
 		}
 	}
 </style>

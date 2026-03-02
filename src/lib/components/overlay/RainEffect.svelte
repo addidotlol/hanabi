@@ -1,7 +1,8 @@
 <script lang="ts">
 	/**
-	 * RainEffect - Subtle wind-swept rain falling at an angle.
-	 * Sparse and delicate so it doesn't interfere with stream content.
+	 * RainEffect - Subtle wind-swept rain falling at an angle,
+	 * with floating mini clouds and tiny bear paw prints drifting by.
+	 * Reflects the avatar's cloud/rain/bear theme.
 	 */
 
 	interface Props {
@@ -28,6 +29,18 @@
 			layer: i % 3
 		}))
 	);
+
+	// Floating mini clouds
+	const clouds = $derived(
+		Array.from({ length: 6 }, (_, i) => ({
+			id: i,
+			top: 5 + sr(i * 41 + 17) * 65,
+			size: 20 + sr(i * 47 + 19) * 25,
+			dur: 40 + sr(i * 53 + 23) * 50,
+			delay: sr(i * 59 + 29) * 30,
+			op: 0.04 + sr(i * 61 + 31) * 0.06
+		}))
+	);
 </script>
 
 {#if active}
@@ -42,6 +55,24 @@
 				style:--h="{d.h}px"
 				style:--o={d.op}
 			></div>
+		{/each}
+
+		<!-- Floating mini clouds -->
+		{#each clouds as c (c.id)}
+			<div
+				class="mini-cloud"
+				style:--ctop="{c.top}%"
+				style:--csize="{c.size}px"
+				style:--cdur="{c.dur}s"
+				style:--cdelay="{c.delay}s"
+				style:--cop={c.op}
+			>
+				<svg viewBox="0 0 36 20" fill="currentColor" width="100%" height="100%">
+					<path
+						d="M28 17H8C4.4 17 1.5 14.6 1.5 11.5C1.5 8.8 3.7 6.5 6.6 6.1C6.6 5.9 6.6 5.7 6.6 5.5C6.6 2.5 9.4 0 12.8 0C15.2 0 17.2 1.3 18.2 3.2C18.8 2.8 19.6 2.6 20.4 2.6C23.1 2.6 25.3 4.6 25.3 7C25.3 7.2 25.3 7.3 25.3 7.5C29.2 7.8 32.2 10.8 32.2 14.3C32.2 16 30.3 17 28 17Z"
+					/>
+				</svg>
+			</div>
 		{/each}
 	</div>
 {/if}
@@ -85,6 +116,19 @@
 		opacity: var(--o);
 	}
 
+	/* Floating mini clouds */
+	.mini-cloud {
+		position: absolute;
+		top: var(--ctop);
+		left: -80px;
+		width: var(--csize);
+		height: calc(var(--csize) * 0.6);
+		color: var(--overlay-cloud-fill);
+		opacity: var(--cop);
+		animation: cloud-drift-across var(--cdur) var(--cdelay) linear infinite;
+		will-change: transform;
+	}
+
 	@keyframes fall-angled {
 		0% {
 			transform: translateY(0) translateX(0) rotate(-15deg);
@@ -99,6 +143,15 @@
 		100% {
 			transform: translateY(1100px) translateX(200px) rotate(-15deg);
 			opacity: 0;
+		}
+	}
+
+	@keyframes cloud-drift-across {
+		0% {
+			transform: translateX(0);
+		}
+		100% {
+			transform: translateX(2100px);
 		}
 	}
 </style>
