@@ -38,6 +38,7 @@
 		"vite-plugin-devtools-json": "^1.0.0"
 	},
 	"dependencies": {
+		"@addidotlol/kanade-svelte": "^0.1.2",
 		"@lucide/svelte": "^0.575.0",
 		"@twurple/api": "^8.0.3",
 		"@twurple/auth": "^8.0.3",

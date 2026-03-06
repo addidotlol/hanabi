@@ -23,7 +23,8 @@
 		FuseAvatar,
 		StartingSoon,
 		BeRightBack,
-		BlurBackground
+		BlurBackground,
+		CurrentlyPlaying
 	} from '$lib/components/overlay';
 	import type { HotkeyAction } from '$lib/hotkeys.js';
 
@@ -90,6 +91,7 @@
 		data: {
 			theme: 'dark' | 'light';
 			titleData?: { title: string; category: string };
+			kanadeData?: { port: number };
 		};
 	} = $props();
 	const theme = $derived(data.theme);
@@ -130,6 +132,8 @@
 	let startingSoonVisible = $state(false);
 	let brbVisible = $state(false);
 	let blurVisible = $state(false);
+	let nowPlayingVisible = $state(true);
+	const kanadeUrl = $derived(`http://localhost:${data.kanadeData?.port ?? 24124}`);
 
 	const hasEventsSection = $derived(
 		eventsVisible && (mockMode || tickerHasFollow || tickerHasSub || tickerHasRaid || tickerHasChat)
@@ -220,6 +224,9 @@
 				break;
 			case 'overlay.toggle-blur':
 				blurVisible = !blurVisible;
+				break;
+			case 'overlay.toggle-now-playing':
+				nowPlayingVisible = !nowPlayingVisible;
 				break;
 		}
 	}
@@ -451,6 +458,11 @@
 		<EventAlert oneffect={handleEffect} {mockMode} liveAlert={latestAlert} />
 	</div>
 
+	<!-- ═══ Now Playing (bottom-center) ═══ -->
+	<div class="pos-now-playing">
+		<CurrentlyPlaying url={kanadeUrl} visible={nowPlayingVisible} />
+	</div>
+
 	<!-- ═══ Right column: events + chat ═══ -->
 	<div class="right-col">
 		{#if hasEventsSection}
@@ -549,6 +561,14 @@
 		width: 420px;
 		display: flex;
 		justify-content: center;
+	}
+
+	/* ── Now Playing — to the left of the chat column ── */
+	.pos-now-playing {
+		position: absolute;
+		bottom: 24px;
+		right: 384px;
+		z-index: 35;
 	}
 
 	/* ── Right column ── */
