@@ -9,6 +9,7 @@ const defaultTitleData = {
 export const load: PageServerLoad = async ({ fetch, locals }) => {
 	let titleData = defaultTitleData;
 	let hotkeys: HotkeyConfig = [];
+	let kanadeData = { port: 24124 };
 
 	try {
 		const response = await fetch('/api/overlay/title');
@@ -28,9 +29,19 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 		hotkeys = [];
 	}
 
+	try {
+		const response = await fetch('/api/overlay/kanade');
+		if (response.ok) {
+			kanadeData = (await response.json()) as typeof kanadeData;
+		}
+	} catch {
+		kanadeData = { port: 24124 };
+	}
+
 	return {
 		twitchConnected: locals.twitchConnected,
 		titleData,
-		hotkeys
+		hotkeys,
+		kanadeData
 	};
 };

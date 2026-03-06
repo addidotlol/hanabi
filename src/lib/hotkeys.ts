@@ -24,7 +24,8 @@ export const HOTKEY_ACTIONS = {
 	'overlay.toggle-mock-mode': 'Toggle Mock Mode',
 	'overlay.toggle-starting-soon': 'Toggle Starting Soon',
 	'overlay.toggle-brb': 'Toggle Be Right Back',
-	'overlay.toggle-blur': 'Toggle Background Blur'
+	'overlay.toggle-blur': 'Toggle Background Blur',
+	'overlay.toggle-now-playing': 'Toggle Now Playing'
 } as const;
 
 export type HotkeyAction = keyof typeof HOTKEY_ACTIONS;

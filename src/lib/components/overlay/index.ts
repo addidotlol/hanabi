@@ -8,3 +8,4 @@ export { default as FuseAvatar } from './FuseAvatar.svelte';
 export { default as StartingSoon } from './StartingSoon.svelte';
 export { default as BeRightBack } from './BeRightBack.svelte';
 export { default as BlurBackground } from './BlurBackground.svelte';
+export { default as CurrentlyPlaying } from './CurrentlyPlaying.svelte';

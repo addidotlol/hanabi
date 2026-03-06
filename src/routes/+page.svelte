@@ -30,7 +30,8 @@
 		Circle,
 		Pencil,
 		Download,
-		Terminal
+		Terminal,
+		Music
 	} from '@lucide/svelte';
 
 	let {
@@ -40,6 +41,7 @@
 			twitchConnected: boolean;
 			titleData: { title: string; category: string };
 			hotkeys: HotkeyConfig;
+			kanadeData: { port: number };
 		};
 	} = $props();
 
@@ -87,6 +89,44 @@
 
 	function openDarkOverlay() {
 		window.open(`${overlayBasePath}?theme=dark`, '_blank', 'noopener,noreferrer');
+	}
+
+	// ── Kanade (Now Playing) form state ──
+	let kanadePort = $state(24124);
+	let hydratedKanade = $state(false);
+	let kanadeSaving = $state(false);
+	let kanadeSaveMessage = $state('');
+
+	$effect(() => {
+		if (hydratedKanade) return;
+		kanadePort = data.kanadeData.port;
+		hydratedKanade = true;
+	});
+
+	async function saveKanade(event: SubmitEvent) {
+		event.preventDefault();
+		kanadeSaving = true;
+		kanadeSaveMessage = '';
+
+		try {
+			const response = await fetch('/api/overlay/kanade', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ port: kanadePort })
+			});
+
+			if (!response.ok) {
+				throw new Error(`request failed (${response.status})`);
+			}
+
+			const body = (await response.json()) as { port: number };
+			kanadePort = body.port;
+			kanadeSaveMessage = 'Saved.';
+		} catch {
+			kanadeSaveMessage = 'Failed to save.';
+		} finally {
+			kanadeSaving = false;
+		}
 	}
 
 	// ── Hotkey configuration state ──
@@ -405,6 +445,59 @@
 							class:text-destructive={saveMessage !== 'Saved.'}
 						>
 							{saveMessage}
+						</p>
+					{/if}
+				</div>
+			</form>
+		</Card.CardContent>
+	</Card.Card>
+
+	<!-- ═══ Now Playing ═══ -->
+	<Card.Card class="dash-card">
+		<Card.CardHeader>
+			<div class="flex items-center gap-2">
+				<div class="dash-card-icon dash-card-icon-music">
+					<Music class="size-3.5" strokeWidth={2.2} />
+				</div>
+				<Card.CardTitle class="text-sm font-semibold tracking-wide">Now Playing</Card.CardTitle>
+			</div>
+			<Card.CardDescription>
+				Configure the music widget displayed on the overlay. Requires kanade running locally.
+			</Card.CardDescription>
+		</Card.CardHeader>
+		<Card.CardContent>
+			<form class="grid gap-4" onsubmit={saveKanade}>
+				<label class="dash-field">
+					<span class="dash-field-label">
+						<Radio class="size-3 text-muted-foreground/60" />
+						Port
+					</span>
+					<input
+						type="number"
+						bind:value={kanadePort}
+						class="dash-input"
+						placeholder="24124"
+						min="1"
+						max="65535"
+					/>
+				</label>
+				<div class="flex items-center gap-3 pt-1">
+					<Button type="submit" size="sm" disabled={kanadeSaving}>
+						{#if kanadeSaving}
+							<Loader2 class="size-3.5 animate-spin" />
+							Saving...
+						{:else}
+							<Save class="size-3.5" />
+							Save
+						{/if}
+					</Button>
+					{#if kanadeSaveMessage}
+						<p
+							class="text-sm font-medium"
+							class:text-emerald-600={kanadeSaveMessage === 'Saved.'}
+							class:text-destructive={kanadeSaveMessage !== 'Saved.'}
+						>
+							{kanadeSaveMessage}
 						</p>
 					{/if}
 				</div>
@@ -845,6 +938,11 @@
 	.dash-card-icon-hotkeys {
 		background: oklch(0.7 0.1 50 / 0.12);
 		color: oklch(0.6 0.12 50);
+	}
+
+	.dash-card-icon-music {
+		background: oklch(0.65 0.14 330 / 0.12);
+		color: oklch(0.55 0.14 330);
 	}
 
 	/* Status dot */
